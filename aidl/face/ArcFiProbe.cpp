@@ -43,7 +43,6 @@ struct ArcDetectResult {          // 72 bytes
 
 using GetVersionFn = const char* (*)();
 using InitFn = int (*)(void*, int);
-using UninitFn = int (*)(void*);
 using ResetFn = int (*)(void*);
 using SetProcessDataTypeFn = int (*)(void*, int);
 using SetDeviceUniqueTagFn = int (*)(void*, const char*, int);
@@ -118,7 +117,6 @@ bool probe() {
 
     auto get_version = resolve<GetVersionFn>(sdk, "ARC_FI_GetVersion");
     auto init = resolve<InitFn>(sdk, "ARC_FI_Init");
-    auto uninit = resolve<UninitFn>(sdk, "ARC_FI_Uninit");
     auto reset = resolve<ResetFn>(sdk, "ARC_FI_Reset");
     auto set_process_data_type =
             resolve<SetProcessDataTypeFn>(sdk, "ARC_FI_SetProcessDataType");
@@ -131,9 +129,8 @@ bool probe() {
         const char* version = get_version();
         LOG(INFO) << "ArcSoft: SDK version " << (version != nullptr ? version : "(null)");
     }
-    if (init == nullptr || uninit == nullptr || reset == nullptr ||
-        set_process_data_type == nullptr || set_device_unique_tag == nullptr ||
-        detect_face == nullptr) {
+    if (init == nullptr || reset == nullptr || set_process_data_type == nullptr ||
+        set_device_unique_tag == nullptr || detect_face == nullptr) {
         LOG(ERROR) << "ArcSoft: incomplete SDK surface, aborting probe";
         dlclose(sdk);
         dlclose(mpbase);
@@ -181,12 +178,20 @@ bool probe() {
     std::vector<uint8_t> canned = makeCannedNv21();
     run_detect("synthetic", canned, kWidth, kHeight);
 
+    // ARC_FI_Reset is the teardown this build supports. ARC_FI_Uninit is not
+    // called: it loads the context's first word as an object pointer
+    // (ldr x21, [x0], then ldr x1, [x21, #0xb8] at +0x20), while the context
+    // ARC_FI_Init allocates keeps the init-state byte DetectFace tests there
+    // (ldrb, answering 0x7011 when it is clear), so calling it after a
+    // successful Init dereferences that byte and dies at +0x20. Nothing in
+    // the library or its fini array calls it either; the process exit releases
+    // the context.
     LOG(INFO) << "ArcSoft: ARC_FI_Reset -> " << reset(context);
-    uninit(context);
     dlclose(sdk);
     dlclose(mpbase);
     // Any status at all means the ABI, the frame struct and the handle were
-    // accepted; only a crash or a missing symbol would have failed us.
+    // accepted; only a missing symbol would have failed us, since teardown now
+    // stops at Reset.
     return true;
 }
 

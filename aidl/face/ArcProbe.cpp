@@ -4,8 +4,9 @@
  */
 
 // Entry point of the standalone ArcSoft probe, so a device that ships the SDK
-// but has no face engine (rtwo) can run it without the AIDL HAL. The probe only
-// logs, so the exit status stays 0 whether or not the libraries are installed.
+// but has no face engine (rtwo) can run it without the AIDL HAL. The verdict is
+// the DetectFace line the probe logs, not the exit status; it tears down with
+// ARC_FI_Reset and never calls the crashing ARC_FI_Uninit.
 #include "ArcFiProbe.h"
 
 int main() {

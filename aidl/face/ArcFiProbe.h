@@ -30,8 +30,17 @@ namespace aidl::android::hardware::biometrics::face::arcfi {
 // repeated as often as wanted:
 //   adb root && adb shell setprop ctl.start vendor.face-arcprobe-motorola
 //
-// Returns true when the SDK loaded and DetectFace answered with any status
-// (a non-zero status is an ARC_FI_MERR_* verdict, which still proves the ABI).
+// The verdict is the logged DetectFace line, not the return value: 0 and the
+// 0x70xx MERR range both prove the ABI, and a missing symbol is the only
+// surface failure. ARC_FI_Uninit is never called: it reads the context's first
+// word as an object pointer (`ldr x21, [x0]`, then `ldr x1, [x21, #0xb8]` at
+// +0x20), while the context ARC_FI_Init allocates keeps the init-state byte
+// DetectFace tests with `ldrb` there, so the rtwo run that called it after
+// Reset died with SIGSEGV. ARC_FI_Reset is the teardown this build supports,
+// and the process exit releases the context.
+//
+// Returns true when the SDK loaded and DetectFace was reached; a non-zero
+// status is an ARC_FI_MERR_* verdict, which still proves the ABI.
 bool probe();
 
 }  // namespace aidl::android::hardware::biometrics::face::arcfi

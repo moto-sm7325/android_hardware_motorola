@@ -343,18 +343,24 @@ The binary has to be labelled `u:object_r:hal_face_motorola_exec:s0`; without
 it init cannot start the service, so check that before blaming the SDK. A good
 run logs `ARC_FI_Init -> 0 (0x0000)` with a handle, the two set calls and one
 `DetectFace` line, then `ARC_FI_Reset -> 0`. `face_count=0` with a `0x70xx`
-status is the expected `DetectFace` answer on the synthetic frame. The process
-exits 0 whether or not the SDK loaded, so read the log and `init.svc`, not the
-exit status; `stopped` again afterwards means it finished, and the `ctl.start`
-repeats it. No `face-motorola-arcfi` lines at all means the service never ran:
-check the label, then `logcat -b all | grep avc`.
+status is the expected `DetectFace` answer on the synthetic frame. The probe
+then tears down with `ARC_FI_Reset` and stops - `ARC_FI_Uninit` is never called
+- so a run that logs `Reset -> 0` has finished. Read the log and `init.svc`
+rather than the exit status; `stopped` again afterwards means it finished, and
+the `ctl.start` repeats it. No `face-motorola-arcfi` lines at all means the
+service never ran: check the label, then `logcat -b all | grep avc`.
 
-The verdict answers whether the SDK runs at all on this device: `0` or a
-`0x70xx` MERR code both mean the handle, the `ArcImage` layout and the call were
-accepted (the synthetic frame has no face, so a MERR is the expected answer); a
-crash or a missing symbol is the only failure. It does not tell us whether the
-SDK accepts what rtwo's camera produces - that needs the provider level capture
-above.
+The verdict is the `DetectFace` line, not the exit status: `0` or a `0x70xx`
+MERR code both mean the handle, the `ArcImage` layout and the call were
+accepted (the synthetic frame has no face, so a MERR is the expected answer),
+while a missing symbol means the SDK is not the one the probe expects. rtwo is
+the reference run - `ARC_FI_DetectFace(synthetic 640x480 NV21) -> 28674
+(0x7002) face_count=0` after every setup call returned 0 - and that only holds
+because the probe stops at `ARC_FI_Reset`: `ARC_FI_Uninit` reads the context's
+first word as an object pointer, while that word holds the init-state byte
+`DetectFace` tests, so the run that called it after `Reset` died with `SIGSEGV`
+at `Uninit+0x20`. It does not tell us whether the SDK accepts what rtwo's
+camera produces - that needs the provider level capture above.
 
 ## Limitations
 
