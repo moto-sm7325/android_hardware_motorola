@@ -151,10 +151,18 @@
 # vendor_biometricsface_exec, a type that does not exist on every platform that
 # includes this directory, so it cannot live here unconditionally.
 
-# Tetras AIDL face HAL (vantage). The AIDL labels in system/sepolicy only
+# Tetras AIDL face HAL (vantage, avr). The AIDL labels in system/sepolicy only
 # cover the .example and .default names, so this instance would otherwise stay
 # vendor_file with no init transition and never publish IFace/default.
 /(vendor|system/vendor)/bin/hw/android\.hardware\.biometrics\.face-service\.face-isv    u:object_r:hal_face_isv_exec:s0
+
+# The Tetras HAL's store: its rc creates these and the engine keeps the
+# templates, models and dumps under them. face_vendor_data_file is AOSP's face
+# template type, so the hal_face attribute's rules in system/sepolicy apply.
+# /data/vendor/tzstorage, which the engine also writes to, is labelled
+# vendor_data_tzstorage_file by the QTI policy.
+/data/vendor/\.face(/.*)?                                                                    u:object_r:face_vendor_data_file:s0
+/data/vendor/tetras_data(/.*)?                                                               u:object_r:face_vendor_data_file:s0
 
 # Wakeup (Audio Service)
 /sys/devices/platform/soc/soc:qcom,msm-audio-apr/soc:qcom,msm-audio-apr:qcom,q6core-audio/soc:qcom,msm-audio-apr:qcom,q6core-audio:sound/Listen\s[0-9]+\sAudio\sService/wakeup/wakeup[0-9]+(/.*)?    u:object_r:sysfs_wakeup:s0

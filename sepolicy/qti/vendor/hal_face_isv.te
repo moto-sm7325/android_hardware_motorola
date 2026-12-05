@@ -39,8 +39,13 @@ hal_server_domain(hal_face_isv, hal_face)
 # re-plumbed onto that AIDL. A face HAL must not hold camera_device itself -
 # the neverallow in hal_camera.te reserves that for hal_camera_server.
 
-# The service's rc creates /data/vendor/{.face,tetras_data,tzstorage}, which
-# have no dedicated label in this tree, so let the domain write plain vendor
-# data. Drop this once those paths get a type of their own.
-allow hal_face_isv vendor_data_file:dir create_dir_perms;
-allow hal_face_isv vendor_data_file:file create_file_perms;
+# Templates and models: the rc creates /data/vendor/{.face,tetras_data} and
+# this directory's file_contexts labels them face_vendor_data_file, so the
+# hal_face attribute's own rules (system/sepolicy/private/hal_face.te) already
+# cover reading, creating and writing them. Traversing /data/vendor itself is
+# covered for every domain by system/sepolicy/private/domain.te.
+#
+# /data/vendor/tzstorage is QTI's vendor_data_tzstorage_file, granted only to
+# tee, and the engine writes its images under the img/ the rc creates:
+allow hal_face_isv vendor_data_tzstorage_file:dir rw_dir_perms;
+allow hal_face_isv vendor_data_tzstorage_file:file create_file_perms;
