@@ -274,9 +274,12 @@ diagnostic for the ARC_FI SDK, and `rtwo` is the only tree whose blobs ship
 `libarcsoft_faceid.so`; a device the HAL above serves has an engine to test, not
 that SDK, so it has no use for the probe.
 
-The VINTF fragment is installed by the package; the device no longer needs a
-HIDL face entry in its manifest. The vendor service is still started by its own
-`/vendor/etc/init` script, and the HAL finds it through `hwservicemanager`.
+The package installs two VINTF fragments: one for the AIDL `IFace` it provides,
+and one declaring the vendor HIDL 1.0 engine it drives, so the device manifest
+agrees with the framework compatibility matrix, which lists
+`android.hardware.biometrics.face@1.0::IBiometricsFace/default`. The vendor
+service is still started by its own `/vendor/etc/init` script, and the HAL finds
+it through `hwservicemanager`.
 
 The AIDL service's sepolicy domain and executable label live in
 `hardware/motorola/sepolicy/qti/vendor`, so no per-device sepolicy is needed for
