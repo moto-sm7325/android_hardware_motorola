@@ -6,3 +6,7 @@ init_daemon_domain(vendor_kmsetdeviceidslegacy)
 allow vendor_kmsetdeviceidslegacy self:qipcrtr_socket create_socket_perms_no_ioctl;
 
 allow vendor_kmsetdeviceidslegacy tee_device:chr_file rw_file_perms;
+
+allow vendor_kmsetdeviceidslegacy ion_device:chr_file r_file_perms;
+
+get_prop(vendor_kmsetdeviceidslegacy, vendor_tee_listener_prop)
