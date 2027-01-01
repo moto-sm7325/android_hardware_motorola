@@ -1,0 +1,24 @@
+//
+// SPDX-FileCopyrightText: 2026 The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_binary {
+    name: "KmSetDeviceIdsLegacy",
+    vendor: true,
+    init_rc: ["KmSetDeviceIdsLegacy.rc"],
+    srcs: [
+        "DeviceInfo.cpp",
+        "KMHal.cpp",
+        "ModemIds.cpp",
+        "main.cpp",
+    ],
+    shared_libs: [
+        "libbase",
+        "liblog",
+        "//vendor/motorola/sm7325-common:libkeymasterdeviceutils",
+        "//vendor/motorola/sm7325-common:libkeymasterprovision",
+        "//vendor/motorola/sm7325-common:libqmi_cci",
+        "//vendor/motorola/sm7325-common:libqmiservices",
+    ],
+}

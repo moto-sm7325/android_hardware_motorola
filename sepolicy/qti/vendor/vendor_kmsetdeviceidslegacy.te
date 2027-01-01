@@ -1,0 +1,8 @@
+type vendor_kmsetdeviceidslegacy, domain;
+type vendor_kmsetdeviceidslegacy_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(vendor_kmsetdeviceidslegacy)
+
+allow vendor_kmsetdeviceidslegacy self:qipcrtr_socket create_socket_perms_no_ioctl;
+
+allow vendor_kmsetdeviceidslegacy tee_device:chr_file rw_file_perms;
