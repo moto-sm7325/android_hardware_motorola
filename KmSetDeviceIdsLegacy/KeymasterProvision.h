@@ -38,8 +38,9 @@ class KeymasterKeyProvision {
   public:
     KeymasterKeyProvision()
         : utils_(new keymasterutils::KeymasterUtils(
-                  static_cast<keymaster_security_level_t>(KM_SECURITY_LEVEL_STRONGBOX))),
-          level_(KM_SECURITY_LEVEL_STRONGBOX) {}
+                  static_cast<keymaster_security_level_t>(
+                          KM_SECURITY_LEVEL_TRUSTED_ENVIRONMENT))),
+          level_(KM_SECURITY_LEVEL_TRUSTED_ENVIRONMENT) {}
     virtual ~KeymasterKeyProvision() { delete utils_; }
 
     int32_t KeyMasterProvisionInit();
